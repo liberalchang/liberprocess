@@ -205,3 +205,11 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+.trae/
+.pytest_cache/
+build/
+dist/
+liberprocess.egg-info/
+
+docs/_build/
