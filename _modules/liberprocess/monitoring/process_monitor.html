@@ -1,0 +1,836 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>liberprocess.monitoring.process_monitor &mdash; liberprocess 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=34088549"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/translations.js?v=beaddf03"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            liberprocess
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">用户指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">安装指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">快速开始</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorial.html">详细教程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html">multiprocessing 和 psutil 集成指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#multiprocessing">multiprocessing 基础</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#psutil">psutil 系统监控</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#liberprocess">liberprocess 集成应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#id13">常见问题解答</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#id20">性能优化建议</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#id23">总结</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../examples.html">实际应用示例</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API 参考</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/core.html">核心模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/communication.html">通信模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/monitoring.html">监控模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/utilities.html">工具模块 API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">liberprocess</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">模块代码</a></li>
+      <li class="breadcrumb-item active">liberprocess.monitoring.process_monitor</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>liberprocess.monitoring.process_monitor 源代码</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">liberprocess.monitoring.process_monitor - 进程监控器</span>
+
+<span class="sd">实现进程状态监控、性能跟踪和异常检测功能。</span>
+<span class="sd">提供实时监控、历史数据记录和告警机制。</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Union</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lock</span><span class="p">,</span> <span class="n">Event</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">Logger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.validator</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataValidator</span>
+
+
+<div class="viewcode-block" id="ProcessInfo">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessInfo">[文档]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProcessInfo</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;进程信息数据类&quot;&quot;&quot;</span>
+    <span class="n">pid</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">status</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">cpu_percent</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">memory_percent</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">memory_info</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+    <span class="n">create_time</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">num_fds</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">connections</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]</span>
+    <span class="n">cmdline</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">cwd</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">timestamp</span><span class="p">:</span> <span class="n">datetime</span></div>
+
+
+
+<div class="viewcode-block" id="MonitoringRule">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.MonitoringRule">[文档]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MonitoringRule</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;监控规则数据类&quot;&quot;&quot;</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">condition</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ProcessInfo</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]</span>
+    <span class="n">action</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ProcessInfo</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="n">enabled</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">trigger_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">last_triggered</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="ProcessMonitor">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor">[文档]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProcessMonitor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    进程监控器</span>
+<span class="sd">    </span>
+<span class="sd">    提供进程状态监控、性能跟踪和异常检测功能。</span>
+<span class="sd">    支持实时监控、历史数据记录和自定义告警规则。</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+<div class="viewcode-block" id="ProcessMonitor.__init__">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.__init__">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
+                 <span class="n">logger</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Logger</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">validator</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">DataValidator</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">history_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+                 <span class="n">monitoring_interval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        初始化进程监控器</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            logger: 日志记录器</span>
+<span class="sd">            validator: 数据校验器</span>
+<span class="sd">            history_size: 历史数据保存数量</span>
+<span class="sd">            monitoring_interval: 监控间隔（秒）</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logger</span> <span class="ow">or</span> <span class="n">Logger</span><span class="p">()</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">validator</span> <span class="o">=</span> <span class="n">validator</span> <span class="ow">or</span> <span class="n">DataValidator</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history_size</span> <span class="o">=</span> <span class="n">history_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">monitoring_interval</span> <span class="o">=</span> <span class="n">monitoring_interval</span>
+        
+        <span class="c1"># 监控状态</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span> <span class="o">=</span> <span class="n">Event</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span> <span class="o">=</span> <span class="n">Lock</span><span class="p">()</span>
+        
+        <span class="c1"># 被监控的进程</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_process_names</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        
+        <span class="c1"># 历史数据</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">deque</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        
+        <span class="c1"># 监控规则</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MonitoringRule</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        
+        <span class="c1"># 统计信息</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;total_checks&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s1">&#39;total_alerts&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s1">&#39;start_time&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s1">&#39;last_check_time&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s1">&#39;error_count&#39;</span><span class="p">:</span> <span class="mi">0</span>
+        <span class="p">}</span>
+        
+        <span class="c1"># 回调函数</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;进程监控器初始化完成&quot;</span><span class="p">)</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.add_process">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.add_process">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
+                   <span class="n">process</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">,</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">],</span>
+                   <span class="n">name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        添加要监控的进程</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            process: 进程对象、PID或multiprocessing.Process</span>
+<span class="sd">            name: 进程名称（可选）</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 添加是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># 获取PID和psutil.Process对象</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">process</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+                <span class="n">pid</span> <span class="o">=</span> <span class="n">process</span>
+                <span class="n">ps_process</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">process</span><span class="p">,</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">):</span>
+                <span class="n">pid</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">pid</span>
+                <span class="n">ps_process</span> <span class="o">=</span> <span class="n">process</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">process</span><span class="p">,</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">process</span><span class="o">.</span><span class="n">pid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;multiprocessing.Process未启动&quot;</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="kc">False</span>
+                <span class="n">pid</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">pid</span>
+                <span class="n">ps_process</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;不支持的进程类型: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">process</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">return</span> <span class="kc">False</span>
+                
+            <span class="c1"># 检查进程是否存在</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">ps_process</span><span class="o">.</span><span class="n">is_running</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;进程 </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2"> 不存在或已停止&quot;</span><span class="p">)</span>
+                <span class="k">return</span> <span class="kc">False</span>
+                
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span> <span class="o">=</span> <span class="n">ps_process</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_process_names</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span> <span class="o">=</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">ps_process</span><span class="o">.</span><span class="n">name</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">history_size</span><span class="p">)</span>
+                
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;添加监控进程: </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_process_names</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">True</span>
+            
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;添加监控进程失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;error_count&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">return</span> <span class="kc">False</span></div>
+
+            
+<div class="viewcode-block" id="ProcessMonitor.remove_process">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.remove_process">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        移除监控进程</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            pid: 进程ID</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 移除是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">pid</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+                
+            <span class="n">process_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_names</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">pid</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">pid</span><span class="p">))</span>
+            
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_names</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;移除监控进程: </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">process_name</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.add_monitoring_rule">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.add_monitoring_rule">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_monitoring_rule</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rule</span><span class="p">:</span> <span class="n">MonitoringRule</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        添加监控规则</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            rule: 监控规则</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">[</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">rule</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;添加监控规则: </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.remove_monitoring_rule">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.remove_monitoring_rule">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_monitoring_rule</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rule_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        移除监控规则</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            rule_name: 规则名称</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 移除是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">rule_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">[</span><span class="n">rule_name</span><span class="p">]</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;移除监控规则: </span><span class="si">{</span><span class="n">rule_name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.enable_rule">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.enable_rule">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">enable_rule</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rule_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        启用监控规则</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            rule_name: 规则名称</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 操作是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">rule_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">[</span><span class="n">rule_name</span><span class="p">]</span><span class="o">.</span><span class="n">enabled</span> <span class="o">=</span> <span class="kc">True</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;启用监控规则: </span><span class="si">{</span><span class="n">rule_name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.disable_rule">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.disable_rule">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">disable_rule</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rule_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        禁用监控规则</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            rule_name: 规则名称</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 操作是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">rule_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">[</span><span class="n">rule_name</span><span class="p">]</span><span class="o">.</span><span class="n">enabled</span> <span class="o">=</span> <span class="kc">False</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;禁用监控规则: </span><span class="si">{</span><span class="n">rule_name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.add_callback">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.add_callback">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_callback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">callback</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        添加事件回调</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            event_type: 事件类型（如&#39;process_added&#39;, &#39;process_removed&#39;, &#39;alert_triggered&#39;）</span>
+<span class="sd">            callback: 回调函数</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">[</span><span class="n">event_type</span><span class="p">]</span> <span class="o">=</span> <span class="n">callback</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;添加回调: </span><span class="si">{</span><span class="n">event_type</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.remove_callback">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.remove_callback">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_callback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        移除事件回调</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            event_type: 事件类型</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 移除是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">event_type</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">:</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">[</span><span class="n">event_type</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;移除回调: </span><span class="si">{</span><span class="n">event_type</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="kc">False</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.get_process_info">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.get_process_info">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_process_info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ProcessInfo</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取进程信息</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            pid: 进程ID</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Optional[ProcessInfo]: 进程信息，不存在则返回None</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">pid</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+            
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">process</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span>
+            
+            <span class="c1"># 获取进程信息</span>
+            <span class="k">with</span> <span class="n">process</span><span class="o">.</span><span class="n">oneshot</span><span class="p">():</span>
+                <span class="n">info</span> <span class="o">=</span> <span class="n">ProcessInfo</span><span class="p">(</span>
+                    <span class="n">pid</span><span class="o">=</span><span class="n">pid</span><span class="p">,</span>
+                    <span class="n">name</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">name</span><span class="p">(),</span>
+                    <span class="n">status</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">status</span><span class="p">(),</span>
+                    <span class="n">cpu_percent</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">cpu_percent</span><span class="p">(),</span>
+                    <span class="n">memory_percent</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">memory_percent</span><span class="p">(),</span>
+                    <span class="n">memory_info</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">memory_info</span><span class="p">()</span><span class="o">.</span><span class="n">_asdict</span><span class="p">(),</span>
+                    <span class="n">create_time</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">create_time</span><span class="p">(),</span>
+                    <span class="n">num_threads</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">num_threads</span><span class="p">(),</span>
+                    <span class="n">num_fds</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">num_fds</span><span class="p">()</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">process</span><span class="p">,</span> <span class="s1">&#39;num_fds&#39;</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+                    <span class="n">connections</span><span class="o">=</span><span class="p">[</span><span class="n">conn</span><span class="o">.</span><span class="n">_asdict</span><span class="p">()</span> <span class="k">for</span> <span class="n">conn</span> <span class="ow">in</span> <span class="n">process</span><span class="o">.</span><span class="n">connections</span><span class="p">()],</span>
+                    <span class="n">cmdline</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">cmdline</span><span class="p">(),</span>
+                    <span class="n">cwd</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">cwd</span><span class="p">(),</span>
+                    <span class="n">username</span><span class="o">=</span><span class="n">process</span><span class="o">.</span><span class="n">username</span><span class="p">(),</span>
+                    <span class="n">timestamp</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+                <span class="p">)</span>
+                
+            <span class="k">return</span> <span class="n">info</span>
+            
+        <span class="k">except</span> <span class="p">(</span><span class="n">psutil</span><span class="o">.</span><span class="n">NoSuchProcess</span><span class="p">,</span> <span class="n">psutil</span><span class="o">.</span><span class="n">AccessDenied</span><span class="p">,</span> <span class="n">psutil</span><span class="o">.</span><span class="n">ZombieProcess</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;获取进程 </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2"> 信息失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="c1"># 移除无效进程</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">remove_process</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;获取进程 </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2"> 信息时发生错误: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;error_count&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">return</span> <span class="kc">None</span></div>
+
+            
+<div class="viewcode-block" id="ProcessMonitor.get_process_history">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.get_process_history">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_process_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ProcessInfo</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取进程历史数据</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            pid: 进程ID</span>
+<span class="sd">            limit: 返回数据条数限制</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            List[ProcessInfo]: 历史数据列表</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">pid</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+            
+        <span class="n">history</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">[</span><span class="n">pid</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="n">history</span> <span class="o">=</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="n">limit</span><span class="p">:]</span>
+            
+        <span class="k">return</span> <span class="n">history</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.get_all_processes_info">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.get_all_processes_info">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_all_processes_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">ProcessInfo</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取所有监控进程的当前信息</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict[int, ProcessInfo]: 进程信息字典</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">{}</span>
+        
+        <span class="k">for</span> <span class="n">pid</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
+            <span class="n">info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_process_info</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">info</span><span class="p">:</span>
+                <span class="n">result</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span> <span class="o">=</span> <span class="n">info</span>
+                
+        <span class="k">return</span> <span class="n">result</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.start_monitoring">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.start_monitoring">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start_monitoring</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        开始监控</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 启动是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;监控已在运行&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+            
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;没有要监控的进程&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;start_time&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        
+        <span class="c1"># 启动监控线程</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+            <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_worker</span><span class="p">,</span>
+            <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;开始进程监控&quot;</span><span class="p">)</span>
+        
+        <span class="c1"># 触发回调</span>
+        <span class="k">if</span> <span class="s1">&#39;monitoring_started&#39;</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">[</span><span class="s1">&#39;monitoring_started&#39;</span><span class="p">]()</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;监控启动回调失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.stop_monitoring">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.stop_monitoring">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop_monitoring</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        停止监控</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span><span class="p">:</span>
+            <span class="k">return</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        
+        <span class="c1"># 等待监控线程结束</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;停止进程监控&quot;</span><span class="p">)</span>
+        
+        <span class="c1"># 触发回调</span>
+        <span class="k">if</span> <span class="s1">&#39;monitoring_stopped&#39;</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">[</span><span class="s1">&#39;monitoring_stopped&#39;</span><span class="p">]()</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;监控停止回调失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+                
+    <span class="k">def</span><span class="w"> </span><span class="nf">_monitoring_worker</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        监控工作线程</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;监控工作线程已启动&quot;</span><span class="p">)</span>
+        
+        <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+                
+                <span class="c1"># 获取所有进程信息</span>
+                <span class="n">processes_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_all_processes_info</span><span class="p">()</span>
+                
+                <span class="c1"># 保存历史数据</span>
+                <span class="k">for</span> <span class="n">pid</span><span class="p">,</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">processes_info</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                    <span class="k">if</span> <span class="n">pid</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+                        
+                <span class="c1"># 检查监控规则</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_check_monitoring_rules</span><span class="p">(</span><span class="n">processes_info</span><span class="p">)</span>
+                
+                <span class="c1"># 更新统计信息</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;total_checks&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;last_check_time&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+                
+                <span class="c1"># 计算睡眠时间</span>
+                <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
+                <span class="n">sleep_time</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">monitoring_interval</span> <span class="o">-</span> <span class="n">elapsed</span><span class="p">)</span>
+                
+                <span class="k">if</span> <span class="n">sleep_time</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">sleep_time</span><span class="p">)</span>
+                    
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;监控工作线程错误: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;error_count&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">monitoring_interval</span><span class="p">)</span>
+                
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;监控工作线程已停止&quot;</span><span class="p">)</span>
+        
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_monitoring_rules</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">processes_info</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">ProcessInfo</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        检查监控规则</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            processes_info: 进程信息字典</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">current_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        
+        <span class="k">for</span> <span class="n">rule_name</span><span class="p">,</span> <span class="n">rule</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">rule</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+                <span class="k">continue</span>
+                
+            <span class="k">try</span><span class="p">:</span>
+                <span class="c1"># 对每个进程检查规则</span>
+                <span class="k">for</span> <span class="n">pid</span><span class="p">,</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">processes_info</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                    <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">condition</span><span class="p">(</span><span class="n">info</span><span class="p">):</span>
+                        <span class="c1"># 规则触发</span>
+                        <span class="n">rule</span><span class="o">.</span><span class="n">trigger_count</span> <span class="o">+=</span> <span class="mi">1</span>
+                        <span class="n">rule</span><span class="o">.</span><span class="n">last_triggered</span> <span class="o">=</span> <span class="n">current_time</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;total_alerts&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                        
+                        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;监控规则触发: </span><span class="si">{</span><span class="n">rule_name</span><span class="si">}</span><span class="s2"> (PID: </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+                        
+                        <span class="c1"># 执行动作</span>
+                        <span class="k">try</span><span class="p">:</span>
+                            <span class="n">rule</span><span class="o">.</span><span class="n">action</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+                        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;执行监控规则动作失败 (</span><span class="si">{</span><span class="n">rule_name</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                            
+                        <span class="c1"># 触发回调</span>
+                        <span class="k">if</span> <span class="s1">&#39;alert_triggered&#39;</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">:</span>
+                            <span class="k">try</span><span class="p">:</span>
+                                <span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">[</span><span class="s1">&#39;alert_triggered&#39;</span><span class="p">](</span><span class="n">rule_name</span><span class="p">,</span> <span class="n">info</span><span class="p">)</span>
+                            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;告警回调失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                                
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;检查监控规则 &#39;</span><span class="si">{</span><span class="n">rule_name</span><span class="si">}</span><span class="s2">&#39; 失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                
+<div class="viewcode-block" id="ProcessMonitor.get_monitoring_stats">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.get_monitoring_stats">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_monitoring_stats</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取监控统计信息</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict: 统计信息</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">stats</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+            <span class="s1">&#39;is_monitoring&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span><span class="p">,</span>
+            <span class="s1">&#39;monitored_processes_count&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_monitored_processes</span><span class="p">),</span>
+            <span class="s1">&#39;monitoring_rules_count&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="p">),</span>
+            <span class="s1">&#39;enabled_rules_count&#39;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">enabled</span><span class="p">),</span>
+            <span class="s1">&#39;total_history_records&#39;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="k">for</span> <span class="n">history</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
+            <span class="s1">&#39;callbacks_count&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_process_callbacks</span><span class="p">)</span>
+        <span class="p">})</span>
+        
+        <span class="k">if</span> <span class="n">stats</span><span class="p">[</span><span class="s1">&#39;start_time&#39;</span><span class="p">]:</span>
+            <span class="n">stats</span><span class="p">[</span><span class="s1">&#39;uptime&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">stats</span><span class="p">[</span><span class="s1">&#39;start_time&#39;</span><span class="p">]</span>
+            
+        <span class="k">return</span> <span class="n">stats</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.get_rule_stats">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.get_rule_stats">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_rule_stats</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取规则统计信息</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict: 规则统计信息</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="n">rule_name</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s1">&#39;enabled&#39;</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">enabled</span><span class="p">,</span>
+                <span class="s1">&#39;trigger_count&#39;</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">trigger_count</span><span class="p">,</span>
+                <span class="s1">&#39;last_triggered&#39;</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">last_triggered</span>
+            <span class="p">}</span>
+            <span class="k">for</span> <span class="n">rule_name</span><span class="p">,</span> <span class="n">rule</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_rules</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">}</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.clear_history">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.clear_history">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">clear_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        清空历史数据</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            pid: 进程ID，为None时清空所有历史数据</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">pid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">history</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                    <span class="n">history</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;清空所有进程历史数据&quot;</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">pid</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;清空进程 </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2"> 历史数据&quot;</span><span class="p">)</span></div>
+
+                
+<div class="viewcode-block" id="ProcessMonitor.export_history">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.export_history">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">export_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
+                      <span class="n">pid</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                      <span class="n">start_time</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                      <span class="n">end_time</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        导出历史数据</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            pid: 进程ID，为None时导出所有进程</span>
+<span class="sd">            start_time: 开始时间</span>
+<span class="sd">            end_time: 结束时间</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict: 导出的历史数据</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">{}</span>
+        
+        <span class="n">pids</span> <span class="o">=</span> <span class="p">[</span><span class="n">pid</span><span class="p">]</span> <span class="k">if</span> <span class="n">pid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+        
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pids</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">p</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">:</span>
+                <span class="k">continue</span>
+                
+            <span class="n">history</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_process_history</span><span class="p">[</span><span class="n">p</span><span class="p">])</span>
+            
+            <span class="c1"># 时间过滤</span>
+            <span class="k">if</span> <span class="n">start_time</span> <span class="ow">or</span> <span class="n">end_time</span><span class="p">:</span>
+                <span class="n">filtered_history</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">history</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">start_time</span> <span class="ow">and</span> <span class="n">info</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&lt;</span> <span class="n">start_time</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="k">if</span> <span class="n">end_time</span> <span class="ow">and</span> <span class="n">info</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&gt;</span> <span class="n">end_time</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">filtered_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+                <span class="n">history</span> <span class="o">=</span> <span class="n">filtered_history</span>
+                
+            <span class="c1"># 转换为字典格式</span>
+            <span class="n">result</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">=</span> <span class="p">[{</span>
+                <span class="s1">&#39;pid&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">pid</span><span class="p">,</span>
+                <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+                <span class="s1">&#39;status&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">status</span><span class="p">,</span>
+                <span class="s1">&#39;cpu_percent&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">cpu_percent</span><span class="p">,</span>
+                <span class="s1">&#39;memory_percent&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">memory_percent</span><span class="p">,</span>
+                <span class="s1">&#39;memory_info&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">memory_info</span><span class="p">,</span>
+                <span class="s1">&#39;create_time&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">create_time</span><span class="p">,</span>
+                <span class="s1">&#39;num_threads&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">num_threads</span><span class="p">,</span>
+                <span class="s1">&#39;num_fds&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">num_fds</span><span class="p">,</span>
+                <span class="s1">&#39;connections&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">connections</span><span class="p">,</span>
+                <span class="s1">&#39;cmdline&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">cmdline</span><span class="p">,</span>
+                <span class="s1">&#39;cwd&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">cwd</span><span class="p">,</span>
+                <span class="s1">&#39;username&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">username</span><span class="p">,</span>
+                <span class="s1">&#39;timestamp&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+            <span class="p">}</span> <span class="k">for</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">history</span><span class="p">]</span>
+            
+        <span class="k">return</span> <span class="n">result</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.is_monitoring">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.is_monitoring">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_monitoring</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        检查是否正在监控</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 是否正在监控</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.get_monitored_processes">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.get_monitored_processes">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_monitored_processes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取被监控的进程列表</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict[int, str]: 进程ID到名称的映射</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_names</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.__enter__">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.__enter__">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;上下文管理器入口&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.__exit__">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.__exit__">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc_val</span><span class="p">,</span> <span class="n">exc_tb</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;上下文管理器出口&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stop_monitoring</span><span class="p">()</span></div>
+
+        
+<div class="viewcode-block" id="ProcessMonitor.__del__">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.process_monitor.ProcessMonitor.__del__">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;析构函数&quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stop_monitoring</span><span class="p">()</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="k">pass</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2024, liber。</p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

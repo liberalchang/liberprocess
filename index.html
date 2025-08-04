@@ -1,0 +1,450 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>liberprocess 文档 &mdash; liberprocess 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=34088549"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/translations.js?v=beaddf03"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="安装指南" href="installation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            liberprocess
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">用户指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">安装指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">快速开始</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">详细教程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html">multiprocessing 和 psutil 集成指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#multiprocessing">multiprocessing 基础</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#psutil">psutil 系统监控</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#liberprocess">liberprocess 集成应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id13">常见问题解答</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id20">性能优化建议</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id23">总结</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">实际应用示例</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API 参考</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/core.html">核心模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/communication.html">通信模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/monitoring.html">监控模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/utilities.html">工具模块 API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">开发者指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development/contributing.html">贡献指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/testing.html">测试指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/architecture.html">架构设计</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">其他</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">版本历史</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">许可证</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">常见问题</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">liberprocess</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">liberprocess 文档</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> 查看页面源码</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="liberprocess">
+<h1>liberprocess 文档<a class="headerlink" href="#liberprocess" title="Link to this heading"></a></h1>
+<p>欢迎使用 liberprocess，一个强大的跨平台进程管理Python库。</p>
+<a class="reference external image-reference" href="https://www.python.org/downloads/"><img alt="Python Version" src="https://img.shields.io/badge/python-3.7+-blue.svg" />
+</a>
+<img alt="Platform Support" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg" />
+<a class="reference external image-reference" href="https://opensource.org/licenses/MIT"><img alt="License" src="https://img.shields.io/badge/license-MIT-green.svg" />
+</a>
+<a class="reference external image-reference" href="https://github.com/liberalchang/liberprocess"><img alt="GitHub Repository" src="https://img.shields.io/badge/GitHub-liberalchang-blue.svg" />
+</a>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
+<p>liberprocess 是一个基于 multiprocessing 和 psutil 的跨平台进程管理库，提供了简单易用的API来创建、管理和监控进程。</p>
+</section>
+<section id="id2">
+<h2>主要特性<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>跨平台支持</strong>: 支持 Windows、Linux 和 macOS</p></li>
+<li><p><strong>多种IPC机制</strong>: 队列(Queue)、管道(Pipe)、共享管理器(Manager)</p></li>
+<li><p><strong>进程池管理</strong>: 高效的进程池实现</p></li>
+<li><p><strong>实时监控</strong>: 基于 psutil 的进程监控</p></li>
+<li><p><strong>数据序列化</strong>: 支持多种序列化格式</p></li>
+<li><p><strong>日志记录</strong>: 完整的日志系统</p></li>
+<li><p><strong>数据验证</strong>: 内置数据验证器</p></li>
+<li><p><strong>性能优化</strong>: 高性能的进程间通信</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>快速开始<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<section id="id4">
+<h3>安装<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>liberprocess
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h3>基本使用<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">liberprocess</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lp</span>
+
+<span class="c1"># 创建进程管理器</span>
+<span class="n">manager</span> <span class="o">=</span> <span class="n">lp</span><span class="o">.</span><span class="n">ProcessManager</span><span class="p">()</span>
+
+<span class="c1"># 定义工作函数</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">worker_task</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">duration</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Worker </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> starting...&quot;</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;Worker </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> completed&quot;</span>
+
+<span class="c1"># 创建和启动进程</span>
+<span class="n">manager</span><span class="o">.</span><span class="n">create_process</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;worker1&quot;</span><span class="p">,</span>
+    <span class="n">target</span><span class="o">=</span><span class="n">worker_task</span><span class="p">,</span>
+    <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;Alice&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">manager</span><span class="o">.</span><span class="n">start_process</span><span class="p">(</span><span class="s2">&quot;worker1&quot;</span><span class="p">)</span>
+
+<span class="c1"># 等待进程完成</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">wait_for_process</span><span class="p">(</span><span class="s2">&quot;worker1&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Result: </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># 清理资源</span>
+<span class="n">manager</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="id6">
+<h3>进程池示例<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">liberprocess</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lp</span>
+
+<span class="c1"># 创建进程池</span>
+<span class="n">pool</span> <span class="o">=</span> <span class="n">lp</span><span class="o">.</span><span class="n">ProcessPool</span><span class="p">(</span><span class="n">processes</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># 提交任务</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_square</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span>
+
+<span class="c1"># 批量提交任务</span>
+<span class="n">futures</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
+    <span class="n">future</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">compute_square</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+    <span class="n">futures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">future</span><span class="p">)</span>
+
+<span class="c1"># 获取结果</span>
+<span class="n">results</span> <span class="o">=</span> <span class="p">[</span><span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="k">for</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">futures</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Results: </span><span class="si">{</span><span class="n">results</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># 关闭进程池</span>
+<span class="n">pool</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="id7">
+<h3>通信示例<a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">liberprocess</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lp</span>
+
+<span class="c1"># 队列通信</span>
+<span class="n">queue_comm</span> <span class="o">=</span> <span class="n">lp</span><span class="o">.</span><span class="n">QueueCommunication</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+
+<span class="c1"># 发送消息</span>
+<span class="n">queue_comm</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">&quot;Hello, World!&quot;</span><span class="p">)</span>
+
+<span class="c1"># 接收消息</span>
+<span class="n">message</span> <span class="o">=</span> <span class="n">queue_comm</span><span class="o">.</span><span class="n">receive</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Received: </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># 关闭通信</span>
+<span class="n">queue_comm</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id8">
+<h2>目录<a class="headerlink" href="#id8" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">用户指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">安装指南</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#id2">系统要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#id3">依赖库</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#pip">使用 pip 安装</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#id4">从源码安装</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#id5">验证安装</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#id6">常见问题</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#id9">卸载</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#id10">开发环境设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#id11">下一步</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">快速开始</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id2">安装</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id4">第一个程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id5">核心概念</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id6">进程间通信</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id7">进程监控</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id8">数据序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id9">数据验证</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id10">完整示例：数据处理管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id11">性能监控示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id12">常见问题</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id13">下一步</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">详细教程</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html#id3">进程管理深入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html#id6">高级进程池用法</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html#id9">高级通信模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html#id12">性能优化技巧</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html#id14">下一步</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html">multiprocessing 和 psutil 集成指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#multiprocessing">multiprocessing 基础</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id2">核心概念</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#psutil">psutil 系统监控</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id4">系统信息获取</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id8">进程监控</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#liberprocess">liberprocess 集成应用</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id11">高性能数据处理系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id12">实时系统监控</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id13">常见问题解答</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id14">multiprocessing 相关问题</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id17">psutil 相关问题</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id20">性能优化建议</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id21">multiprocessing 性能优化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multiprocessing_psutil.html#id22">psutil 性能优化</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id23">总结</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">实际应用示例</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#id3">数据处理管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#web">Web服务应用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#id7">机器学习应用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#id9">总结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">API 参考</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/core.html">核心模块 API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/core.html#module-liberprocess.core.process_manager">进程管理器 (ProcessManager)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/core.html#module-liberprocess.core.process_pool">进程池 (ProcessPool)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/core.html#module-liberprocess.core.process_creator">进程创建器 (ProcessCreator)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/core.html#id21">跨平台注意事项</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/core.html#id23">错误处理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/core.html#id24">性能优化建议</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/communication.html">通信模块 API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/communication.html#module-liberprocess.communication.queue_comm">队列通信 (QueueCommunication)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/communication.html#module-liberprocess.communication.pipe_comm">管道通信 (PipeCommunication)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/communication.html#module-liberprocess.communication.manager_comm">管理器通信 (ManagerCommunication)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/communication.html#id25">通信机制比较</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/communication.html#id26">性能优化建议</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/communication.html#id27">错误处理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/communication.html#id28">最佳实践</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/monitoring.html">监控模块 API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/monitoring.html#module-liberprocess.monitoring.process_monitor">进程监控器 (ProcessMonitor)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/monitoring.html#module-liberprocess.monitoring.performance_collector">性能收集器 (PerformanceCollector)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/monitoring.html#module-liberprocess.monitoring.resource_manager">资源管理器 (ResourceManager)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/monitoring.html#id29">监控最佳实践</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/monitoring.html#id30">错误处理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/monitoring.html#id31">跨平台注意事项</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/utilities.html">工具模块 API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/utilities.html#module-liberprocess.utils.logger">日志记录器 (Logger)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/utilities.html#module-liberprocess.utils.serializer">数据序列化器 (DataSerializer)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/utilities.html#datavalidator">数据验证器 (DataValidator)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/utilities.html#id30">工具模块最佳实践</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/utilities.html#id31">跨平台兼容性</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">开发者指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development/contributing.html">贡献指南</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id2">开发环境设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id3">代码贡献流程</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id4">代码规范</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id5">测试指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id6">文档贡献</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id7">报告问题</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id8">代码审查</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id9">发布流程</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/contributing.html#id10">联系方式</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="development/testing.html">测试指南</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id2">测试框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id3">测试结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id4">运行测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id5">测试类型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id6">测试最佳实践</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id7">持续集成</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id8">测试数据管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id9">调试测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id10">测试覆盖率</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id11">故障排除</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/testing.html#id12">总结</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="development/architecture.html">架构设计</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id2">总体架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id3">架构图</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id4">核心模块设计</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id5">设计原则</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id6">数据流设计</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id7">错误处理架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id8">配置管理架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id9">性能优化架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id10">扩展性设计</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id11">安全性架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id12">测试架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id13">部署架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/architecture.html#id14">总结</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">其他</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">版本历史</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">许可证</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">常见问题</a></li>
+</ul>
+</div>
+</section>
+<section id="id9">
+<h2>索引和表格<a class="headerlink" href="#id9" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">索引</span></a></p></li>
+<li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">模块索引</span></a></p></li>
+<li><p><a class="reference internal" href="search.html"><span class="std std-ref">搜索页面</span></a></p></li>
+</ul>
+</section>
+<section id="id10">
+<h2>许可证<a class="headerlink" href="#id10" title="Link to this heading"></a></h2>
+<p>liberprocess 使用 MIT 许可证。详情请参见 <a class="reference internal" href="license.html"><span class="doc">许可证</span></a>。</p>
+</section>
+<section id="id11">
+<h2>贡献<a class="headerlink" href="#id11" title="Link to this heading"></a></h2>
+<p>我们欢迎社区贡献！请访问我们的 <a class="reference external" href="https://github.com/liberalchang/liberprocess">GitHub 仓库</a> 并参阅 <a class="reference internal" href="development/contributing.html"><span class="doc">贡献指南</span></a> 了解如何参与项目开发。</p>
+</section>
+<section id="id12">
+<h2>支持<a class="headerlink" href="#id12" title="Link to this heading"></a></h2>
+<p>如果您遇到问题或有疑问，请：</p>
+<ol class="arabic simple">
+<li><p>查看 <a class="reference internal" href="faq.html"><span class="doc">常见问题</span></a></p></li>
+<li><p>访问我们的 <a class="reference external" href="https://github.com/liberalchang/liberprocess">GitHub 仓库</a></p></li>
+<li><p>搜索现有的 GitHub Issues</p></li>
+<li><p>创建新的 Issue 描述您的问题</p></li>
+</ol>
+</section>
+<section id="id14">
+<h2>版本历史<a class="headerlink" href="#id14" title="Link to this heading"></a></h2>
+<p>当前版本: <strong>1.0.0</strong></p>
+<p>详细的版本历史请参见 <a class="reference internal" href="changelog.html"><span class="doc">版本历史</span></a>。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+        <a href="installation.html" class="btn btn-neutral float-right" title="安装指南" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2024, liber。</p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

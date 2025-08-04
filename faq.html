@@ -1,0 +1,346 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>常见问题 &mdash; liberprocess 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=34088549"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/translations.js?v=beaddf03"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="prev" title="许可证" href="license.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            liberprocess
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">用户指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">安装指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">快速开始</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">详细教程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html">multiprocessing 和 psutil 集成指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#multiprocessing">multiprocessing 基础</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#psutil">psutil 系统监控</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#liberprocess">liberprocess 集成应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id13">常见问题解答</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id20">性能优化建议</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multiprocessing_psutil.html#id23">总结</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">实际应用示例</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API 参考</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/core.html">核心模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/communication.html">通信模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/monitoring.html">监控模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/utilities.html">工具模块 API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">开发者指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development/contributing.html">贡献指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/testing.html">测试指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/architecture.html">架构设计</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">其他</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">版本历史</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">许可证</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">常见问题</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id2">安装相关</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">使用相关</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">性能相关</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">错误处理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id6">配置相关</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id7">兼容性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id8">故障排除</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id9">更多帮助</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">liberprocess</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">常见问题</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/faq.rst.txt" rel="nofollow"> 查看页面源码</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>常见问题<a class="headerlink" href="#id1" title="Link to this heading"></a></h1>
+<section id="id2">
+<h2>安装相关<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<p><strong>Q: 如何安装 liberprocess？</strong></p>
+<p>A: 您可以通过以下方式安装：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 从 PyPI 安装（推荐）</span>
+pip<span class="w"> </span>install<span class="w"> </span>liberprocess
+
+<span class="c1"># 从源码安装</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/liberalchang/liberprocess.git
+<span class="nb">cd</span><span class="w"> </span>liberprocess
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+</pre></div>
+</div>
+<p><strong>Q: 安装时遇到依赖问题怎么办？</strong></p>
+<p>A: 请确保您的 Python 版本 &gt;= 3.7，并尝试升级 pip：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
+pip<span class="w"> </span>install<span class="w"> </span>liberprocess
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h2>使用相关<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<p><strong>Q: 如何创建一个简单的进程池？</strong></p>
+<p>A: 使用 ProcessPool 类：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">liberprocess.core.process_pool</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessPool</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">worker_function</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">data</span> <span class="o">*</span> <span class="mi">2</span>
+
+<span class="k">with</span> <span class="n">ProcessPool</span><span class="p">(</span><span class="n">processes</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">worker_function</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>  <span class="c1"># [2, 4, 6, 8]</span>
+</pre></div>
+</div>
+<p><strong>Q: 如何在进程间传递复杂数据？</strong></p>
+<p>A: 使用 DataSerializer 进行数据序列化：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">liberprocess.utils.serializer</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataSerializer</span>
+
+<span class="n">serializer</span> <span class="o">=</span> <span class="n">DataSerializer</span><span class="p">()</span>
+
+<span class="c1"># 序列化复杂对象</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;key&#39;</span><span class="p">:</span> <span class="s1">&#39;value&#39;</span><span class="p">,</span> <span class="s1">&#39;numbers&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]}</span>
+<span class="n">serialized</span> <span class="o">=</span> <span class="n">serializer</span><span class="o">.</span><span class="n">serialize</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+<span class="c1"># 反序列化</span>
+<span class="n">restored</span> <span class="o">=</span> <span class="n">serializer</span><span class="o">.</span><span class="n">deserialize</span><span class="p">(</span><span class="n">serialized</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Q: 如何监控进程性能？</strong></p>
+<p>A: 使用 PerformanceCollector：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">liberprocess.monitoring.performance_collector</span><span class="w"> </span><span class="kn">import</span> <span class="n">PerformanceCollector</span>
+
+<span class="n">collector</span> <span class="o">=</span> <span class="n">PerformanceCollector</span><span class="p">()</span>
+<span class="n">collector</span><span class="o">.</span><span class="n">start_collection</span><span class="p">()</span>
+
+<span class="c1"># 您的代码</span>
+
+<span class="n">metrics</span> <span class="o">=</span> <span class="n">collector</span><span class="o">.</span><span class="n">get_metrics</span><span class="p">()</span>
+<span class="n">collector</span><span class="o">.</span><span class="n">stop_collection</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h2>性能相关<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<p><strong>Q: 如何优化多进程性能？</strong></p>
+<p>A: 考虑以下几点：</p>
+<ol class="arabic simple">
+<li><p><strong>合理设置进程数量</strong>: 通常设置为 CPU 核心数</p></li>
+<li><p><strong>减少进程间通信</strong>: 批量处理数据</p></li>
+<li><p><strong>选择合适的序列化格式</strong>: JSON 适合简单数据，Pickle 适合复杂对象</p></li>
+<li><p><strong>使用进程池</strong>: 避免频繁创建销毁进程</p></li>
+</ol>
+<p><strong>Q: 内存使用过高怎么办？</strong></p>
+<p>A: 尝试以下解决方案：</p>
+<ol class="arabic simple">
+<li><p>减少进程数量</p></li>
+<li><p>分批处理大数据集</p></li>
+<li><p>使用 ResourceManager 监控内存使用</p></li>
+<li><p>及时清理不需要的数据</p></li>
+</ol>
+</section>
+<section id="id5">
+<h2>错误处理<a class="headerlink" href="#id5" title="Link to this heading"></a></h2>
+<p><strong>Q: 进程意外终止怎么办？</strong></p>
+<p>A: 使用 ProcessMonitor 监控进程状态：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">liberprocess.monitoring.process_monitor</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessMonitor</span>
+
+<span class="n">monitor</span> <span class="o">=</span> <span class="n">ProcessMonitor</span><span class="p">()</span>
+<span class="n">monitor</span><span class="o">.</span><span class="n">add_process</span><span class="p">(</span><span class="n">process_id</span><span class="p">)</span>
+
+<span class="c1"># 设置回调处理异常</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">on_process_exit</span><span class="p">(</span><span class="n">pid</span><span class="p">,</span> <span class="n">exit_code</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">exit_code</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;进程 </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2"> 异常退出，退出码: </span><span class="si">{</span><span class="n">exit_code</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">monitor</span><span class="o">.</span><span class="n">set_exit_callback</span><span class="p">(</span><span class="n">on_process_exit</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Q: 如何处理进程间通信错误？</strong></p>
+<p>A: 使用异常处理和重试机制：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">liberprocess.communication.queue_comm</span><span class="w"> </span><span class="kn">import</span> <span class="n">QueueCommunicator</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">comm</span> <span class="o">=</span> <span class="n">QueueCommunicator</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">safe_send</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">max_retries</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_retries</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">comm</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;发送失败 (尝试 </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">max_retries</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</pre></div>
+</div>
+</section>
+<section id="id6">
+<h2>配置相关<a class="headerlink" href="#id6" title="Link to this heading"></a></h2>
+<p><strong>Q: 如何配置日志记录？</strong></p>
+<p>A: 使用 Logger 类：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">liberprocess.utils.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">Logger</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">Logger</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;my_app&quot;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">&quot;INFO&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">add_file_handler</span><span class="p">(</span><span class="s2">&quot;app.log&quot;</span><span class="p">)</span>
+
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;应用启动&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;发生错误&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Q: 如何自定义序列化格式？</strong></p>
+<p>A: 添加自定义编码器：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">liberprocess.utils.serializer</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataSerializer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="n">serializer</span> <span class="o">=</span> <span class="n">DataSerializer</span><span class="p">()</span>
+
+<span class="c1"># 添加自定义类型编码器</span>
+<span class="n">serializer</span><span class="o">.</span><span class="n">add_encoder</span><span class="p">(</span>
+    <span class="n">datetime</span><span class="p">,</span>
+    <span class="k">lambda</span> <span class="n">dt</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+<span class="p">)</span>
+
+<span class="c1"># 添加对应的解码器</span>
+<span class="n">serializer</span><span class="o">.</span><span class="n">add_decoder</span><span class="p">(</span>
+    <span class="s1">&#39;datetime&#39;</span><span class="p">,</span>
+    <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id7">
+<h2>兼容性<a class="headerlink" href="#id7" title="Link to this heading"></a></h2>
+<p><strong>Q: liberprocess 支持哪些 Python 版本？</strong></p>
+<p>A: liberprocess 支持 Python 3.7 及以上版本。</p>
+<p><strong>Q: 在 Windows 上使用有什么注意事项？</strong></p>
+<p>A: Windows 上的多进程有一些限制：</p>
+<ol class="arabic simple">
+<li><p>必须使用 <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__':</span></code> 保护主程序</p></li>
+<li><p>某些序列化格式可能有兼容性问题</p></li>
+<li><p>建议使用 spawn 启动方法</p></li>
+</ol>
+<p><strong>Q: 如何在 Docker 容器中使用？</strong></p>
+<p>A: 确保容器有足够的资源，并注意以下几点：</p>
+<ol class="arabic simple">
+<li><p>设置合适的进程数量（考虑容器资源限制）</p></li>
+<li><p>配置适当的内存限制</p></li>
+<li><p>使用共享内存时注意权限设置</p></li>
+</ol>
+</section>
+<section id="id8">
+<h2>故障排除<a class="headerlink" href="#id8" title="Link to this heading"></a></h2>
+<p><strong>Q: 如何启用调试模式？</strong></p>
+<p>A: 设置日志级别为 DEBUG：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">liberprocess.utils.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">Logger</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">Logger</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">&quot;DEBUG&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;调试信息&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Q: 性能分析工具推荐？</strong></p>
+<p>A: 可以使用以下工具：</p>
+<ol class="arabic simple">
+<li><p><strong>内置性能收集器</strong>: PerformanceCollector</p></li>
+<li><p><strong>系统监控</strong>: psutil</p></li>
+<li><p><strong>性能分析</strong>: cProfile</p></li>
+<li><p><strong>内存分析</strong>: memory_profiler</p></li>
+</ol>
+</section>
+<section id="id9">
+<h2>更多帮助<a class="headerlink" href="#id9" title="Link to this heading"></a></h2>
+<p>如果您的问题没有在此列出，请：</p>
+<ol class="arabic simple">
+<li><p>查看 <a class="reference internal" href="tutorial.html"><span class="doc">详细教程</span></a> 获取详细教程</p></li>
+<li><p>访问 <a class="reference external" href="https://github.com/liberalchang/liberprocess/issues">GitHub Issues</a></p></li>
+<li><p>查看 <a class="reference internal" href="examples.html"><span class="doc">实际应用示例</span></a> 获取更多示例</p></li>
+<li><p>阅读 API 文档了解详细用法</p></li>
+</ol>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+        <a href="license.html" class="btn btn-neutral float-left" title="许可证" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2024, liber。</p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

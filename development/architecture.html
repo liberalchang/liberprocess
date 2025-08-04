@@ -1,0 +1,545 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>架构设计 &mdash; liberprocess 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=34088549"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/translations.js?v=beaddf03"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="版本历史" href="../changelog.html" />
+    <link rel="prev" title="测试指南" href="testing.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            liberprocess
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">用户指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">安装指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">快速开始</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial.html">详细教程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../multiprocessing_psutil.html">multiprocessing 和 psutil 集成指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../multiprocessing_psutil.html#multiprocessing">multiprocessing 基础</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../multiprocessing_psutil.html#psutil">psutil 系统监控</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../multiprocessing_psutil.html#liberprocess">liberprocess 集成应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../multiprocessing_psutil.html#id13">常见问题解答</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../multiprocessing_psutil.html#id20">性能优化建议</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../multiprocessing_psutil.html#id23">总结</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">实际应用示例</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API 参考</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/core.html">核心模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/communication.html">通信模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/monitoring.html">监控模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/utilities.html">工具模块 API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">开发者指南</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">贡献指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">测试指南</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">架构设计</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id2">总体架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">架构图</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">核心模块设计</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">设计原则</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id6">数据流设计</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id7">错误处理架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id8">配置管理架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id9">性能优化架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id10">扩展性设计</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id11">安全性架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id12">测试架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id13">部署架构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id14">总结</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">其他</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">版本历史</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">许可证</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">常见问题</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">liberprocess</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">架构设计</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/development/architecture.rst.txt" rel="nofollow"> 查看页面源码</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>架构设计<a class="headerlink" href="#id1" title="Link to this heading"></a></h1>
+<p>本文档详细介绍 liberprocess 项目的整体架构设计、模块组织和设计原则。</p>
+<section id="id2">
+<h2>总体架构<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<p>liberprocess 采用模块化设计，将功能按职责分离到不同的模块中：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>liberprocess/
+├── core/           # 核心进程管理模块
+├── communication/  # 进程间通信模块
+├── monitoring/     # 监控和性能收集模块
+├── data/          # 数据处理模块
+└── utils/         # 工具和辅助模块
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h2>架构图<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>┌─────────────────────────────────────────────────────────────┐
+│                    liberprocess 架构                        │
+├─────────────────────────────────────────────────────────────┤
+│  应用层 (Application Layer)                                  │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐            │
+│  │ 用户应用程序 │ │ 脚本和工具   │ │ 第三方集成   │            │
+│  └─────────────┘ └─────────────┘ └─────────────┘            │
+├─────────────────────────────────────────────────────────────┤
+│  API 层 (API Layer)                                         │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐            │
+│  │ ProcessPool │ │ ProcessMgr  │ │ Monitor     │            │
+│  └─────────────┘ └─────────────┘ └─────────────┘            │
+├─────────────────────────────────────────────────────────────┤
+│  核心层 (Core Layer)                                        │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐            │
+│  │ 进程创建     │ │ 进程管理     │ │ 通信管理     │            │
+│  └─────────────┘ └─────────────┘ └─────────────┘            │
+├─────────────────────────────────────────────────────────────┤
+│  监控层 (Monitoring Layer)                                  │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐            │
+│  │ 性能收集     │ │ 资源监控     │ │ 进程监控     │            │
+│  └─────────────┘ └─────────────┘ └─────────────┘            │
+├─────────────────────────────────────────────────────────────┤
+│  工具层 (Utility Layer)                                     │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐            │
+│  │ 日志记录     │ │ 数据序列化   │ │ 数据验证     │            │
+│  └─────────────┘ └─────────────┘ └─────────────┘            │
+├─────────────────────────────────────────────────────────────┤
+│  系统层 (System Layer)                                      │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐            │
+│  │ 操作系统     │ │ Python运行时 │ │ 硬件资源     │            │
+│  └─────────────┘ └─────────────┘ └─────────────┘            │
+└─────────────────────────────────────────────────────────────┘
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h2>核心模块设计<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<p><strong>1. Core 模块 (liberprocess.core)</strong></p>
+<p>负责进程的创建、管理和生命周期控制：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 进程创建器</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProcessCreator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;负责创建和配置新进程&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_daemon_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+<span class="c1"># 进程管理器</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProcessManager</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;管理多个进程的生命周期&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">process</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">process</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">restart_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">process</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_process_status</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">process</span><span class="p">)</span>
+
+<span class="c1"># 进程池</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProcessPool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;提供进程池功能&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">submit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">map</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">iterable</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">shutdown</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wait</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>2. Communication 模块 (liberprocess.communication)</strong></p>
+<p>处理进程间通信：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 队列通信</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QueueComm</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;基于队列的进程间通信&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+<span class="c1"># 管道通信</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PipeComm</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;基于管道的进程间通信&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+<span class="c1"># 管理器通信</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ManagerComm</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;基于管理器的共享对象通信&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_shared_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_shared_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>3. Monitoring 模块 (liberprocess.monitoring)</strong></p>
+<p>提供监控和性能收集功能：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 进程监控器</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProcessMonitor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;监控进程状态和资源使用&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_process_info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">)</span>
+
+<span class="c1"># 性能收集器</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PerformanceCollector</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;收集系统和进程性能数据&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">collect_process_metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start_collection</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop_collection</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+<span class="c1"># 资源管理器</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResourceManager</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;管理系统资源限制&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_memory_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_cpu_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_resource_usage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>4. Utils 模块 (liberprocess.utils)</strong></p>
+<p>提供通用工具和辅助功能：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 日志记录器</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Logger</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;统一的日志记录接口&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">debug</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">warning</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
+
+<span class="c1"># 数据序列化器</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DataSerializer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;数据序列化和反序列化&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">serialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;json&#39;</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">deserialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;json&#39;</span><span class="p">)</span>
+
+<span class="c1"># 数据验证器</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DataValidator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;数据验证和类型检查&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_process_config</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_communication_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h2>设计原则<a class="headerlink" href="#id5" title="Link to this heading"></a></h2>
+<p><strong>1. 单一职责原则 (SRP)</strong></p>
+<p>每个模块和类都有明确的单一职责：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ProcessCreator</span></code> 只负责创建进程</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ProcessMonitor</span></code> 只负责监控功能</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DataSerializer</span></code> 只负责数据序列化</p></li>
+</ul>
+<p><strong>2. 开放封闭原则 (OCP)</strong></p>
+<p>系统对扩展开放，对修改封闭：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 可扩展的通信接口</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CommunicationBase</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span> <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+
+<span class="c1"># 具体实现可以扩展而不修改基类</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RedisComm</span><span class="p">(</span><span class="n">CommunicationBase</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span> <span class="c1"># Redis实现</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="c1"># Redis实现</span>
+</pre></div>
+</div>
+<p><strong>3. 依赖倒置原则 (DIP)</strong></p>
+<p>高层模块不依赖低层模块，都依赖抽象：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ProcessManager</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">logger</span><span class="p">:</span> <span class="n">LoggerInterface</span><span class="p">,</span>
+                 <span class="n">monitor</span><span class="p">:</span> <span class="n">MonitorInterface</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logger</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">monitor</span> <span class="o">=</span> <span class="n">monitor</span>
+</pre></div>
+</div>
+<p><strong>4. 接口隔离原则 (ISP)</strong></p>
+<p>客户端不应该依赖它不需要的接口：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 分离的接口</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Readable</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">pass</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Writable</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span> <span class="k">pass</span>
+
+<span class="c1"># 组合使用</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">FileHandler</span><span class="p">(</span><span class="n">Readable</span><span class="p">,</span> <span class="n">Writable</span><span class="p">):</span>
+    <span class="k">pass</span>
+</pre></div>
+</div>
+</section>
+<section id="id6">
+<h2>数据流设计<a class="headerlink" href="#id6" title="Link to this heading"></a></h2>
+<p><strong>1. 进程创建流程</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>用户请求 → ProcessCreator → 配置验证 → 进程创建 → ProcessManager → 状态跟踪
+</pre></div>
+</div>
+<p><strong>2. 监控数据流程</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>系统资源 → PerformanceCollector → 数据处理 → 存储/回调 → 用户接口
+</pre></div>
+</div>
+<p><strong>3. 通信数据流程</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>发送方 → 序列化 → 通信通道 → 反序列化 → 接收方
+</pre></div>
+</div>
+</section>
+<section id="id7">
+<h2>错误处理架构<a class="headerlink" href="#id7" title="Link to this heading"></a></h2>
+<p><strong>1. 分层错误处理</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 自定义异常层次</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LiberprocessError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;基础异常类&quot;&quot;&quot;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProcessCreationError</span><span class="p">(</span><span class="n">LiberprocessError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;进程创建异常&quot;&quot;&quot;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CommunicationError</span><span class="p">(</span><span class="n">LiberprocessError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;通信异常&quot;&quot;&quot;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MonitoringError</span><span class="p">(</span><span class="n">LiberprocessError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;监控异常&quot;&quot;&quot;</span>
+</pre></div>
+</div>
+<p><strong>2. 错误恢复机制</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ProcessManager</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start_process_with_retry</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">process</span><span class="p">,</span> <span class="n">max_retries</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_retries</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_process</span><span class="p">(</span><span class="n">process</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">ProcessCreationError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">attempt</span> <span class="o">==</span> <span class="n">max_retries</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="k">raise</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Retry </span><span class="si">{</span><span class="n">attempt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">)</span>  <span class="c1"># 指数退避</span>
+</pre></div>
+</div>
+</section>
+<section id="id8">
+<h2>配置管理架构<a class="headerlink" href="#id8" title="Link to this heading"></a></h2>
+<p><strong>1. 配置层次结构</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>默认配置 → 系统配置 → 用户配置 → 运行时配置
+</pre></div>
+</div>
+<p><strong>2. 配置验证</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ConfigValidator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_process_config</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+        <span class="n">required_fields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;target&#39;</span><span class="p">,</span> <span class="s1">&#39;args&#39;</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">required_fields</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">config</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Missing required field: </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id9">
+<h2>性能优化架构<a class="headerlink" href="#id9" title="Link to this heading"></a></h2>
+<p><strong>1. 资源池化</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ResourcePool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;资源池管理&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">factory</span><span class="p">,</span> <span class="n">max_size</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">factory</span> <span class="o">=</span> <span class="n">factory</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="n">max_size</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_size</span> <span class="o">=</span> <span class="n">max_size</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">acquire</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pool</span><span class="o">.</span><span class="n">get_nowait</span><span class="p">()</span>
+        <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">factory</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">release</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">resource</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pool</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">(</span><span class="n">resource</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Full</span><span class="p">:</span>
+            <span class="k">pass</span>  <span class="c1"># 丢弃多余资源</span>
+</pre></div>
+</div>
+<p><strong>2. 异步处理</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">AsyncProcessor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">executor</span> <span class="o">=</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">process_async</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id10">
+<h2>扩展性设计<a class="headerlink" href="#id10" title="Link to this heading"></a></h2>
+<p><strong>1. 插件架构</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">PluginManager</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">plugins</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">register_plugin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">plugin</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">plugins</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">plugin</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_plugin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>2. 事件系统</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">EventBus</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">listeners</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event_type</span><span class="p">,</span> <span class="n">callback</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">listeners</span><span class="p">[</span><span class="n">event_type</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">callback</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event_type</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">callback</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">listeners</span><span class="p">[</span><span class="n">event_type</span><span class="p">]:</span>
+            <span class="n">callback</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id11">
+<h2>安全性架构<a class="headerlink" href="#id11" title="Link to this heading"></a></h2>
+<p><strong>1. 权限控制</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">SecurityManager</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_permission</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">operation</span><span class="p">,</span> <span class="n">user</span><span class="p">):</span>
+        <span class="c1"># 权限检查逻辑</span>
+        <span class="k">pass</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">sanitize_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="c1"># 输入清理逻辑</span>
+        <span class="k">pass</span>
+</pre></div>
+</div>
+<p><strong>2. 资源限制</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ResourceLimiter</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_processes</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">max_memory</span><span class="o">=</span><span class="mi">1024</span><span class="o">*</span><span class="mi">1024</span><span class="o">*</span><span class="mi">1024</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_processes</span> <span class="o">=</span> <span class="n">max_processes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_memory</span> <span class="o">=</span> <span class="n">max_memory</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_limits</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># 检查资源使用是否超限</span>
+        <span class="k">pass</span>
+</pre></div>
+</div>
+</section>
+<section id="id12">
+<h2>测试架构<a class="headerlink" href="#id12" title="Link to this heading"></a></h2>
+<p><strong>1. 测试分层</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>单元测试 → 集成测试 → 系统测试 → 性能测试
+</pre></div>
+</div>
+<p><strong>2. 模拟和存根</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MockProcessMonitor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">processes</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">processes</span><span class="p">[</span><span class="n">pid</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;status&#39;</span><span class="p">:</span> <span class="s1">&#39;running&#39;</span><span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="id13">
+<h2>部署架构<a class="headerlink" href="#id13" title="Link to this heading"></a></h2>
+<p><strong>1. 打包结构</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>liberprocess/
+├── setup.py
+├── requirements.txt
+├── README.md
+├── LICENSE
+└── liberprocess/
+    ├── __init__.py
+    └── ...
+</pre></div>
+</div>
+<p><strong>2. 依赖管理</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># setup.py</span>
+<span class="n">install_requires</span><span class="o">=</span><span class="p">[</span>
+    <span class="s1">&#39;psutil&gt;=5.8.0&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;multiprocessing-logging&gt;=0.3.0&#39;</span><span class="p">,</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="id14">
+<h2>总结<a class="headerlink" href="#id14" title="Link to this heading"></a></h2>
+<p>liberprocess 的架构设计遵循以下核心原则：</p>
+<ul class="simple">
+<li><p><strong>模块化</strong>：清晰的模块分离和职责划分</p></li>
+<li><p><strong>可扩展</strong>：支持插件和自定义扩展</p></li>
+<li><p><strong>高性能</strong>：优化的资源管理和异步处理</p></li>
+<li><p><strong>可靠性</strong>：完善的错误处理和恢复机制</p></li>
+<li><p><strong>易用性</strong>：简洁的API和丰富的文档</p></li>
+<li><p><strong>安全性</strong>：权限控制和资源限制</p></li>
+</ul>
+<p>这种架构设计确保了系统的可维护性、可扩展性和稳定性，为用户提供了强大而灵活的多进程处理能力。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+        <a href="testing.html" class="btn btn-neutral float-left" title="测试指南" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../changelog.html" class="btn btn-neutral float-right" title="版本历史" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2024, liber。</p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

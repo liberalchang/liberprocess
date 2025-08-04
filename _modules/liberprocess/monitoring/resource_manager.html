@@ -1,0 +1,1045 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>liberprocess.monitoring.resource_manager &mdash; liberprocess 1.0.0 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=34088549"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/translations.js?v=beaddf03"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            liberprocess
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <p class="caption" role="heading"><span class="caption-text">用户指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">安装指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">快速开始</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorial.html">详细教程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html">multiprocessing 和 psutil 集成指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#multiprocessing">multiprocessing 基础</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#psutil">psutil 系统监控</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#liberprocess">liberprocess 集成应用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#id13">常见问题解答</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#id20">性能优化建议</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../multiprocessing_psutil.html#id23">总结</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../examples.html">实际应用示例</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API 参考</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/core.html">核心模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/communication.html">通信模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/monitoring.html">监控模块 API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/utilities.html">工具模块 API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">liberprocess</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">模块代码</a></li>
+      <li class="breadcrumb-item active">liberprocess.monitoring.resource_manager</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>liberprocess.monitoring.resource_manager 源代码</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">liberprocess.monitoring.resource_manager - 资源管理器</span>
+
+<span class="sd">实现系统资源的监控和管理功能。</span>
+<span class="sd">提供CPU、内存、磁盘、网络等系统资源的监控和限制功能。</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lock</span><span class="p">,</span> <span class="n">Event</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">Logger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.validator</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataValidator</span>
+
+
+<div class="viewcode-block" id="ResourceType">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceType">[文档]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResourceType</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;资源类型枚举&quot;&quot;&quot;</span>
+    <span class="n">CPU</span> <span class="o">=</span> <span class="s2">&quot;cpu&quot;</span>
+    <span class="n">MEMORY</span> <span class="o">=</span> <span class="s2">&quot;memory&quot;</span>
+    <span class="n">DISK</span> <span class="o">=</span> <span class="s2">&quot;disk&quot;</span>
+    <span class="n">NETWORK</span> <span class="o">=</span> <span class="s2">&quot;network&quot;</span>
+    <span class="n">PROCESS</span> <span class="o">=</span> <span class="s2">&quot;process&quot;</span></div>
+
+
+
+<div class="viewcode-block" id="AlertLevel">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.AlertLevel">[文档]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AlertLevel</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;告警级别枚举&quot;&quot;&quot;</span>
+    <span class="n">INFO</span> <span class="o">=</span> <span class="s2">&quot;info&quot;</span>
+    <span class="n">WARNING</span> <span class="o">=</span> <span class="s2">&quot;warning&quot;</span>
+    <span class="n">CRITICAL</span> <span class="o">=</span> <span class="s2">&quot;critical&quot;</span>
+    <span class="n">EMERGENCY</span> <span class="o">=</span> <span class="s2">&quot;emergency&quot;</span></div>
+
+
+
+<div class="viewcode-block" id="ResourceLimit">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceLimit">[文档]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResourceLimit</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;资源限制数据类&quot;&quot;&quot;</span>
+    <span class="n">resource_type</span><span class="p">:</span> <span class="n">ResourceType</span>
+    <span class="n">limit_type</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1"># &quot;max&quot;, &quot;min&quot;, &quot;range&quot;</span>
+    <span class="n">value</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span>
+    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1"># &quot;percent&quot;, &quot;bytes&quot;, &quot;count&quot;</span>
+    <span class="n">enabled</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span></div>
+
+
+
+<div class="viewcode-block" id="ResourceAlert">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceAlert">[文档]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResourceAlert</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;资源告警数据类&quot;&quot;&quot;</span>
+    <span class="n">resource_type</span><span class="p">:</span> <span class="n">ResourceType</span>
+    <span class="n">alert_level</span><span class="p">:</span> <span class="n">AlertLevel</span>
+    <span class="n">message</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">current_value</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">threshold_value</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">timestamp</span><span class="p">:</span> <span class="n">datetime</span>
+    <span class="n">process_info</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="SystemResourceInfo">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.SystemResourceInfo">[文档]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SystemResourceInfo</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;系统资源信息数据类&quot;&quot;&quot;</span>
+    <span class="n">timestamp</span><span class="p">:</span> <span class="n">datetime</span>
+    <span class="n">cpu_percent</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">cpu_count</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">cpu_freq</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
+    <span class="n">memory_total</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">memory_available</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">memory_percent</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">memory_used</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">memory_free</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">swap_total</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">swap_used</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">swap_percent</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">disk_usage</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span>
+    <span class="n">network_io</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+    <span class="n">boot_time</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">users</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span>
+    <span class="n">process_count</span><span class="p">:</span> <span class="nb">int</span></div>
+
+
+
+<div class="viewcode-block" id="ResourceManager">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager">[文档]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResourceManager</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    资源管理器</span>
+<span class="sd">    </span>
+<span class="sd">    提供系统资源的监控、限制和告警功能。</span>
+<span class="sd">    支持CPU、内存、磁盘、网络等资源的管理。</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+<div class="viewcode-block" id="ResourceManager.__init__">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.__init__">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
+                 <span class="n">logger</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Logger</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">validator</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">DataValidator</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">monitoring_interval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+                 <span class="n">history_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">500</span><span class="p">,</span>
+                 <span class="n">enable_auto_cleanup</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        初始化资源管理器</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            logger: 日志记录器</span>
+<span class="sd">            validator: 数据校验器</span>
+<span class="sd">            monitoring_interval: 监控间隔（秒）</span>
+<span class="sd">            history_size: 历史数据保存数量</span>
+<span class="sd">            enable_auto_cleanup: 是否启用自动清理</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logger</span> <span class="ow">or</span> <span class="n">Logger</span><span class="p">()</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">validator</span> <span class="o">=</span> <span class="n">validator</span> <span class="ow">or</span> <span class="n">DataValidator</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">monitoring_interval</span> <span class="o">=</span> <span class="n">monitoring_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history_size</span> <span class="o">=</span> <span class="n">history_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">enable_auto_cleanup</span> <span class="o">=</span> <span class="n">enable_auto_cleanup</span>
+        
+        <span class="c1"># 监控状态</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span> <span class="o">=</span> <span class="n">Event</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span> <span class="o">=</span> <span class="n">Lock</span><span class="p">()</span>
+        
+        <span class="c1"># 资源限制配置</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ResourceLimit</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        
+        <span class="c1"># 历史数据</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_resource_history</span><span class="p">:</span> <span class="n">deque</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="n">history_size</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_alert_history</span><span class="p">:</span> <span class="n">deque</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="n">history_size</span><span class="p">)</span>
+        
+        <span class="c1"># 告警回调</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_alert_callbacks</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">AlertLevel</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Callable</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">AlertLevel</span><span class="o">.</span><span class="n">INFO</span><span class="p">:</span> <span class="p">[],</span>
+            <span class="n">AlertLevel</span><span class="o">.</span><span class="n">WARNING</span><span class="p">:</span> <span class="p">[],</span>
+            <span class="n">AlertLevel</span><span class="o">.</span><span class="n">CRITICAL</span><span class="p">:</span> <span class="p">[],</span>
+            <span class="n">AlertLevel</span><span class="o">.</span><span class="n">EMERGENCY</span><span class="p">:</span> <span class="p">[]</span>
+        <span class="p">}</span>
+        
+        <span class="c1"># 统计信息</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;total_checks&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s1">&#39;total_alerts&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s1">&#39;start_time&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s1">&#39;last_check_time&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s1">&#39;error_count&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s1">&#39;alert_counts&#39;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="n">AlertLevel</span><span class="o">.</span><span class="n">INFO</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="n">AlertLevel</span><span class="o">.</span><span class="n">WARNING</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="n">AlertLevel</span><span class="o">.</span><span class="n">CRITICAL</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="n">AlertLevel</span><span class="o">.</span><span class="n">EMERGENCY</span><span class="p">:</span> <span class="mi">0</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+        
+        <span class="c1"># 默认资源限制</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_setup_default_limits</span><span class="p">()</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;资源管理器初始化完成&quot;</span><span class="p">)</span></div>
+
+        
+    <span class="k">def</span><span class="w"> </span><span class="nf">_setup_default_limits</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        设置默认资源限制</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># CPU使用率限制</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">add_resource_limit</span><span class="p">(</span>
+            <span class="s2">&quot;cpu_warning&quot;</span><span class="p">,</span> 
+            <span class="n">ResourceLimit</span><span class="p">(</span>
+                <span class="n">ResourceType</span><span class="o">.</span><span class="n">CPU</span><span class="p">,</span> 
+                <span class="s2">&quot;max&quot;</span><span class="p">,</span> 
+                <span class="mf">80.0</span><span class="p">,</span> 
+                <span class="s2">&quot;percent&quot;</span><span class="p">,</span> 
+                <span class="kc">True</span><span class="p">,</span> 
+                <span class="s2">&quot;CPU使用率警告阈值&quot;</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">add_resource_limit</span><span class="p">(</span>
+            <span class="s2">&quot;cpu_critical&quot;</span><span class="p">,</span> 
+            <span class="n">ResourceLimit</span><span class="p">(</span>
+                <span class="n">ResourceType</span><span class="o">.</span><span class="n">CPU</span><span class="p">,</span> 
+                <span class="s2">&quot;max&quot;</span><span class="p">,</span> 
+                <span class="mf">95.0</span><span class="p">,</span> 
+                <span class="s2">&quot;percent&quot;</span><span class="p">,</span> 
+                <span class="kc">True</span><span class="p">,</span> 
+                <span class="s2">&quot;CPU使用率严重阈值&quot;</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        
+        <span class="c1"># 内存使用率限制</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">add_resource_limit</span><span class="p">(</span>
+            <span class="s2">&quot;memory_warning&quot;</span><span class="p">,</span> 
+            <span class="n">ResourceLimit</span><span class="p">(</span>
+                <span class="n">ResourceType</span><span class="o">.</span><span class="n">MEMORY</span><span class="p">,</span> 
+                <span class="s2">&quot;max&quot;</span><span class="p">,</span> 
+                <span class="mf">80.0</span><span class="p">,</span> 
+                <span class="s2">&quot;percent&quot;</span><span class="p">,</span> 
+                <span class="kc">True</span><span class="p">,</span> 
+                <span class="s2">&quot;内存使用率警告阈值&quot;</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">add_resource_limit</span><span class="p">(</span>
+            <span class="s2">&quot;memory_critical&quot;</span><span class="p">,</span> 
+            <span class="n">ResourceLimit</span><span class="p">(</span>
+                <span class="n">ResourceType</span><span class="o">.</span><span class="n">MEMORY</span><span class="p">,</span> 
+                <span class="s2">&quot;max&quot;</span><span class="p">,</span> 
+                <span class="mf">95.0</span><span class="p">,</span> 
+                <span class="s2">&quot;percent&quot;</span><span class="p">,</span> 
+                <span class="kc">True</span><span class="p">,</span> 
+                <span class="s2">&quot;内存使用率严重阈值&quot;</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        
+        <span class="c1"># 磁盘使用率限制</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">add_resource_limit</span><span class="p">(</span>
+            <span class="s2">&quot;disk_warning&quot;</span><span class="p">,</span> 
+            <span class="n">ResourceLimit</span><span class="p">(</span>
+                <span class="n">ResourceType</span><span class="o">.</span><span class="n">DISK</span><span class="p">,</span> 
+                <span class="s2">&quot;max&quot;</span><span class="p">,</span> 
+                <span class="mf">85.0</span><span class="p">,</span> 
+                <span class="s2">&quot;percent&quot;</span><span class="p">,</span> 
+                <span class="kc">True</span><span class="p">,</span> 
+                <span class="s2">&quot;磁盘使用率警告阈值&quot;</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">add_resource_limit</span><span class="p">(</span>
+            <span class="s2">&quot;disk_critical&quot;</span><span class="p">,</span> 
+            <span class="n">ResourceLimit</span><span class="p">(</span>
+                <span class="n">ResourceType</span><span class="o">.</span><span class="n">DISK</span><span class="p">,</span> 
+                <span class="s2">&quot;max&quot;</span><span class="p">,</span> 
+                <span class="mf">95.0</span><span class="p">,</span> 
+                <span class="s2">&quot;percent&quot;</span><span class="p">,</span> 
+                <span class="kc">True</span><span class="p">,</span> 
+                <span class="s2">&quot;磁盘使用率严重阈值&quot;</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        
+<div class="viewcode-block" id="ResourceManager.add_resource_limit">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.add_resource_limit">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_resource_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="n">ResourceLimit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        添加资源限制</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            name: 限制名称</span>
+<span class="sd">            limit: 资源限制配置</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">limit</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;添加资源限制: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">limit</span><span class="o">.</span><span class="n">resource_type</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.remove_resource_limit">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.remove_resource_limit">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_resource_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        移除资源限制</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            name: 限制名称</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 移除是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;移除资源限制: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.enable_resource_limit">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.enable_resource_limit">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">enable_resource_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        启用资源限制</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            name: 限制名称</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 操作是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">enabled</span> <span class="o">=</span> <span class="kc">True</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;启用资源限制: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.disable_resource_limit">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.disable_resource_limit">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">disable_resource_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        禁用资源限制</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            name: 限制名称</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 操作是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">enabled</span> <span class="o">=</span> <span class="kc">False</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;禁用资源限制: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.add_alert_callback">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.add_alert_callback">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_alert_callback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alert_level</span><span class="p">:</span> <span class="n">AlertLevel</span><span class="p">,</span> <span class="n">callback</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ResourceAlert</span><span class="p">],</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        添加告警回调</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            alert_level: 告警级别</span>
+<span class="sd">            callback: 回调函数</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_alert_callbacks</span><span class="p">[</span><span class="n">alert_level</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">callback</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;添加告警回调: </span><span class="si">{</span><span class="n">alert_level</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.get_system_resource_info">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.get_system_resource_info">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_system_resource_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SystemResourceInfo</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取系统资源信息</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            SystemResourceInfo: 系统资源信息</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">current_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+            
+            <span class="c1"># CPU信息</span>
+            <span class="n">cpu_percent</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">cpu_percent</span><span class="p">(</span><span class="n">interval</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+            <span class="n">cpu_count</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">cpu_freq</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">cpu_freq</span><span class="p">()</span><span class="o">.</span><span class="n">_asdict</span><span class="p">()</span> <span class="k">if</span> <span class="n">psutil</span><span class="o">.</span><span class="n">cpu_freq</span><span class="p">()</span> <span class="k">else</span> <span class="p">{</span><span class="s1">&#39;current&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;min&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;max&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+                <span class="n">cpu_freq</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;current&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;min&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;max&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+                
+            <span class="c1"># 内存信息</span>
+            <span class="n">memory</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">virtual_memory</span><span class="p">()</span>
+            <span class="n">swap</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">swap_memory</span><span class="p">()</span>
+            
+            <span class="c1"># 磁盘信息</span>
+            <span class="n">disk_usage</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">psutil</span><span class="o">.</span><span class="n">disk_partitions</span><span class="p">():</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">usage</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">disk_usage</span><span class="p">(</span><span class="n">partition</span><span class="o">.</span><span class="n">mountpoint</span><span class="p">)</span>
+                    <span class="n">disk_usage</span><span class="p">[</span><span class="n">partition</span><span class="o">.</span><span class="n">mountpoint</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                        <span class="s1">&#39;device&#39;</span><span class="p">:</span> <span class="n">partition</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
+                        <span class="s1">&#39;fstype&#39;</span><span class="p">:</span> <span class="n">partition</span><span class="o">.</span><span class="n">fstype</span><span class="p">,</span>
+                        <span class="s1">&#39;total&#39;</span><span class="p">:</span> <span class="n">usage</span><span class="o">.</span><span class="n">total</span><span class="p">,</span>
+                        <span class="s1">&#39;used&#39;</span><span class="p">:</span> <span class="n">usage</span><span class="o">.</span><span class="n">used</span><span class="p">,</span>
+                        <span class="s1">&#39;free&#39;</span><span class="p">:</span> <span class="n">usage</span><span class="o">.</span><span class="n">free</span><span class="p">,</span>
+                        <span class="s1">&#39;percent&#39;</span><span class="p">:</span> <span class="p">(</span><span class="n">usage</span><span class="o">.</span><span class="n">used</span> <span class="o">/</span> <span class="n">usage</span><span class="o">.</span><span class="n">total</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span> <span class="k">if</span> <span class="n">usage</span><span class="o">.</span><span class="n">total</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+                    <span class="p">}</span>
+                <span class="k">except</span> <span class="p">(</span><span class="ne">PermissionError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+                    <span class="k">continue</span>
+                    
+            <span class="c1"># 网络信息</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">network_io</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">net_io_counters</span><span class="p">()</span><span class="o">.</span><span class="n">_asdict</span><span class="p">()</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+                <span class="n">network_io</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;bytes_sent&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;bytes_recv&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;packets_sent&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;packets_recv&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+                
+            <span class="c1"># 系统信息</span>
+            <span class="n">boot_time</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">boot_time</span><span class="p">()</span>
+            
+            <span class="c1"># 用户信息</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">users</span> <span class="o">=</span> <span class="p">[</span><span class="n">user</span><span class="o">.</span><span class="n">_asdict</span><span class="p">()</span> <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">psutil</span><span class="o">.</span><span class="n">users</span><span class="p">()]</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+                <span class="n">users</span> <span class="o">=</span> <span class="p">[]</span>
+                
+            <span class="c1"># 进程数量</span>
+            <span class="n">process_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">psutil</span><span class="o">.</span><span class="n">pids</span><span class="p">())</span>
+            
+            <span class="k">return</span> <span class="n">SystemResourceInfo</span><span class="p">(</span>
+                <span class="n">timestamp</span><span class="o">=</span><span class="n">current_time</span><span class="p">,</span>
+                <span class="n">cpu_percent</span><span class="o">=</span><span class="n">cpu_percent</span><span class="p">,</span>
+                <span class="n">cpu_count</span><span class="o">=</span><span class="n">cpu_count</span><span class="p">,</span>
+                <span class="n">cpu_freq</span><span class="o">=</span><span class="n">cpu_freq</span><span class="p">,</span>
+                <span class="n">memory_total</span><span class="o">=</span><span class="n">memory</span><span class="o">.</span><span class="n">total</span><span class="p">,</span>
+                <span class="n">memory_available</span><span class="o">=</span><span class="n">memory</span><span class="o">.</span><span class="n">available</span><span class="p">,</span>
+                <span class="n">memory_percent</span><span class="o">=</span><span class="n">memory</span><span class="o">.</span><span class="n">percent</span><span class="p">,</span>
+                <span class="n">memory_used</span><span class="o">=</span><span class="n">memory</span><span class="o">.</span><span class="n">used</span><span class="p">,</span>
+                <span class="n">memory_free</span><span class="o">=</span><span class="n">memory</span><span class="o">.</span><span class="n">free</span><span class="p">,</span>
+                <span class="n">swap_total</span><span class="o">=</span><span class="n">swap</span><span class="o">.</span><span class="n">total</span><span class="p">,</span>
+                <span class="n">swap_used</span><span class="o">=</span><span class="n">swap</span><span class="o">.</span><span class="n">used</span><span class="p">,</span>
+                <span class="n">swap_percent</span><span class="o">=</span><span class="n">swap</span><span class="o">.</span><span class="n">percent</span><span class="p">,</span>
+                <span class="n">disk_usage</span><span class="o">=</span><span class="n">disk_usage</span><span class="p">,</span>
+                <span class="n">network_io</span><span class="o">=</span><span class="n">network_io</span><span class="p">,</span>
+                <span class="n">boot_time</span><span class="o">=</span><span class="n">boot_time</span><span class="p">,</span>
+                <span class="n">users</span><span class="o">=</span><span class="n">users</span><span class="p">,</span>
+                <span class="n">process_count</span><span class="o">=</span><span class="n">process_count</span>
+            <span class="p">)</span>
+            
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;获取系统资源信息失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;error_count&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">raise</span></div>
+
+            
+<div class="viewcode-block" id="ResourceManager.check_resource_limits">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.check_resource_limits">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_resource_limits</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">resource_info</span><span class="p">:</span> <span class="n">SystemResourceInfo</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ResourceAlert</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        检查资源限制</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            resource_info: 系统资源信息</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            List[ResourceAlert]: 触发的告警列表</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">alerts</span> <span class="o">=</span> <span class="p">[]</span>
+        
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">limit</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">limit</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+                <span class="k">continue</span>
+                
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">alert</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_single_limit</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">resource_info</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">alert</span><span class="p">:</span>
+                    <span class="n">alerts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">alert</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;检查资源限制 &#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; 失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                
+        <span class="k">return</span> <span class="n">alerts</span></div>
+
+        
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_single_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="n">ResourceLimit</span><span class="p">,</span> <span class="n">resource_info</span><span class="p">:</span> <span class="n">SystemResourceInfo</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ResourceAlert</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        检查单个资源限制</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            name: 限制名称</span>
+<span class="sd">            limit: 资源限制</span>
+<span class="sd">            resource_info: 系统资源信息</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Optional[ResourceAlert]: 告警信息，未触发则返回None</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">current_value</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">threshold_value</span> <span class="o">=</span> <span class="kc">None</span>
+        
+        <span class="c1"># 根据资源类型获取当前值</span>
+        <span class="k">if</span> <span class="n">limit</span><span class="o">.</span><span class="n">resource_type</span> <span class="o">==</span> <span class="n">ResourceType</span><span class="o">.</span><span class="n">CPU</span><span class="p">:</span>
+            <span class="n">current_value</span> <span class="o">=</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">cpu_percent</span>
+        <span class="k">elif</span> <span class="n">limit</span><span class="o">.</span><span class="n">resource_type</span> <span class="o">==</span> <span class="n">ResourceType</span><span class="o">.</span><span class="n">MEMORY</span><span class="p">:</span>
+            <span class="n">current_value</span> <span class="o">=</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">memory_percent</span>
+        <span class="k">elif</span> <span class="n">limit</span><span class="o">.</span><span class="n">resource_type</span> <span class="o">==</span> <span class="n">ResourceType</span><span class="o">.</span><span class="n">DISK</span><span class="p">:</span>
+            <span class="c1"># 检查所有磁盘分区的最大使用率</span>
+            <span class="k">if</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">disk_usage</span><span class="p">:</span>
+                <span class="n">current_value</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">disk</span><span class="p">[</span><span class="s1">&#39;percent&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">disk</span> <span class="ow">in</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">disk_usage</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">current_value</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">elif</span> <span class="n">limit</span><span class="o">.</span><span class="n">resource_type</span> <span class="o">==</span> <span class="n">ResourceType</span><span class="o">.</span><span class="n">PROCESS</span><span class="p">:</span>
+            <span class="n">current_value</span> <span class="o">=</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">process_count</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+            
+        <span class="c1"># 检查限制条件</span>
+        <span class="n">triggered</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">alert_level</span> <span class="o">=</span> <span class="n">AlertLevel</span><span class="o">.</span><span class="n">INFO</span>
+        
+        <span class="k">if</span> <span class="n">limit</span><span class="o">.</span><span class="n">limit_type</span> <span class="o">==</span> <span class="s2">&quot;max&quot;</span><span class="p">:</span>
+            <span class="n">threshold_value</span> <span class="o">=</span> <span class="n">limit</span><span class="o">.</span><span class="n">value</span>
+            <span class="k">if</span> <span class="n">current_value</span> <span class="o">&gt;</span> <span class="n">threshold_value</span><span class="p">:</span>
+                <span class="n">triggered</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="c1"># 根据阈值确定告警级别</span>
+                <span class="k">if</span> <span class="s2">&quot;critical&quot;</span> <span class="ow">in</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+                    <span class="n">alert_level</span> <span class="o">=</span> <span class="n">AlertLevel</span><span class="o">.</span><span class="n">CRITICAL</span>
+                <span class="k">elif</span> <span class="s2">&quot;warning&quot;</span> <span class="ow">in</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+                    <span class="n">alert_level</span> <span class="o">=</span> <span class="n">AlertLevel</span><span class="o">.</span><span class="n">WARNING</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">alert_level</span> <span class="o">=</span> <span class="n">AlertLevel</span><span class="o">.</span><span class="n">INFO</span>
+                    
+        <span class="k">elif</span> <span class="n">limit</span><span class="o">.</span><span class="n">limit_type</span> <span class="o">==</span> <span class="s2">&quot;min&quot;</span><span class="p">:</span>
+            <span class="n">threshold_value</span> <span class="o">=</span> <span class="n">limit</span><span class="o">.</span><span class="n">value</span>
+            <span class="k">if</span> <span class="n">current_value</span> <span class="o">&lt;</span> <span class="n">threshold_value</span><span class="p">:</span>
+                <span class="n">triggered</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="n">alert_level</span> <span class="o">=</span> <span class="n">AlertLevel</span><span class="o">.</span><span class="n">WARNING</span>
+                
+        <span class="k">elif</span> <span class="n">limit</span><span class="o">.</span><span class="n">limit_type</span> <span class="o">==</span> <span class="s2">&quot;range&quot;</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">limit</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">limit</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span> <span class="o">=</span> <span class="n">limit</span><span class="o">.</span><span class="n">value</span>
+                <span class="n">threshold_value</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">min_val</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">max_val</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="k">if</span> <span class="n">current_value</span> <span class="o">&lt;</span> <span class="n">min_val</span> <span class="ow">or</span> <span class="n">current_value</span> <span class="o">&gt;</span> <span class="n">max_val</span><span class="p">:</span>
+                    <span class="n">triggered</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="n">alert_level</span> <span class="o">=</span> <span class="n">AlertLevel</span><span class="o">.</span><span class="n">WARNING</span>
+                    
+        <span class="k">if</span> <span class="n">triggered</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;资源限制 &#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; 触发: </span><span class="si">{</span><span class="n">limit</span><span class="o">.</span><span class="n">resource_type</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">current_value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}{</span><span class="n">limit</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s2">, 阈值 = </span><span class="si">{</span><span class="n">threshold_value</span><span class="si">}</span><span class="s2">&quot;</span>
+            
+            <span class="n">alert</span> <span class="o">=</span> <span class="n">ResourceAlert</span><span class="p">(</span>
+                <span class="n">resource_type</span><span class="o">=</span><span class="n">limit</span><span class="o">.</span><span class="n">resource_type</span><span class="p">,</span>
+                <span class="n">alert_level</span><span class="o">=</span><span class="n">alert_level</span><span class="p">,</span>
+                <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">,</span>
+                <span class="n">current_value</span><span class="o">=</span><span class="n">current_value</span><span class="p">,</span>
+                <span class="n">threshold_value</span><span class="o">=</span><span class="n">threshold_value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">threshold_value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="n">timestamp</span><span class="o">=</span><span class="n">resource_info</span><span class="o">.</span><span class="n">timestamp</span>
+            <span class="p">)</span>
+            
+            <span class="k">return</span> <span class="n">alert</span>
+            
+        <span class="k">return</span> <span class="kc">None</span>
+        
+<div class="viewcode-block" id="ResourceManager.trigger_alert">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.trigger_alert">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">trigger_alert</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alert</span><span class="p">:</span> <span class="n">ResourceAlert</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        触发告警</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            alert: 告警信息</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># 记录告警历史</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_alert_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">alert</span><span class="p">)</span>
+        
+        <span class="c1"># 更新统计信息</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;total_alerts&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;alert_counts&#39;</span><span class="p">][</span><span class="n">alert</span><span class="o">.</span><span class="n">alert_level</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        
+        <span class="c1"># 记录日志</span>
+        <span class="k">if</span> <span class="n">alert</span><span class="o">.</span><span class="n">alert_level</span> <span class="o">==</span> <span class="n">AlertLevel</span><span class="o">.</span><span class="n">CRITICAL</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="n">alert</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">alert</span><span class="o">.</span><span class="n">alert_level</span> <span class="o">==</span> <span class="n">AlertLevel</span><span class="o">.</span><span class="n">WARNING</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">alert</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">alert</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+            
+        <span class="c1"># 执行回调</span>
+        <span class="k">for</span> <span class="n">callback</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_alert_callbacks</span><span class="p">[</span><span class="n">alert</span><span class="o">.</span><span class="n">alert_level</span><span class="p">]:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">callback</span><span class="p">(</span><span class="n">alert</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;告警回调执行失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+                
+<div class="viewcode-block" id="ResourceManager.start_monitoring">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.start_monitoring">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start_monitoring</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        开始资源监控</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 启动是否成功</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;资源监控已在运行&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;start_time&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        
+        <span class="c1"># 启动监控线程</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+            <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_monitoring_worker</span><span class="p">,</span>
+            <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;开始资源监控&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.stop_monitoring">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.stop_monitoring">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop_monitoring</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        停止资源监控</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span><span class="p">:</span>
+            <span class="k">return</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        
+        <span class="c1"># 等待监控线程结束</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_monitor_thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;停止资源监控&quot;</span><span class="p">)</span></div>
+
+        
+    <span class="k">def</span><span class="w"> </span><span class="nf">_monitoring_worker</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        资源监控工作线程</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;资源监控工作线程已启动&quot;</span><span class="p">)</span>
+        
+        <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+                
+                <span class="c1"># 获取系统资源信息</span>
+                <span class="n">resource_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_system_resource_info</span><span class="p">()</span>
+                
+                <span class="c1"># 保存历史数据</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_resource_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">resource_info</span><span class="p">)</span>
+                
+                <span class="c1"># 检查资源限制</span>
+                <span class="n">alerts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_resource_limits</span><span class="p">(</span><span class="n">resource_info</span><span class="p">)</span>
+                
+                <span class="c1"># 触发告警</span>
+                <span class="k">for</span> <span class="n">alert</span> <span class="ow">in</span> <span class="n">alerts</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">trigger_alert</span><span class="p">(</span><span class="n">alert</span><span class="p">)</span>
+                    
+                <span class="c1"># 更新统计信息</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;total_checks&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;last_check_time&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+                
+                <span class="c1"># 计算睡眠时间</span>
+                <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
+                <span class="n">sleep_time</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">monitoring_interval</span> <span class="o">-</span> <span class="n">elapsed</span><span class="p">)</span>
+                
+                <span class="k">if</span> <span class="n">sleep_time</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">sleep_time</span><span class="p">)</span>
+                    
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;资源监控工作线程错误: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s1">&#39;error_count&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">monitoring_interval</span><span class="p">)</span>
+                
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;资源监控工作线程已停止&quot;</span><span class="p">)</span>
+        
+<div class="viewcode-block" id="ResourceManager.get_resource_history">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.get_resource_history">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_resource_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">SystemResourceInfo</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取资源历史数据</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            limit: 返回数据条数限制</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            List[SystemResourceInfo]: 历史数据列表</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">history</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_resource_history</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="n">history</span> <span class="o">=</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="n">limit</span><span class="p">:]</span>
+        <span class="k">return</span> <span class="n">history</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.get_alert_history">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.get_alert_history">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_alert_history</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
+                         <span class="n">alert_level</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">AlertLevel</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                         <span class="n">limit</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ResourceAlert</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取告警历史数据</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            alert_level: 告警级别过滤</span>
+<span class="sd">            limit: 返回数据条数限制</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            List[ResourceAlert]: 告警历史数据</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">alerts</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_alert_history</span><span class="p">)</span>
+        
+        <span class="c1"># 按告警级别过滤</span>
+        <span class="k">if</span> <span class="n">alert_level</span><span class="p">:</span>
+            <span class="n">alerts</span> <span class="o">=</span> <span class="p">[</span><span class="n">alert</span> <span class="k">for</span> <span class="n">alert</span> <span class="ow">in</span> <span class="n">alerts</span> <span class="k">if</span> <span class="n">alert</span><span class="o">.</span><span class="n">alert_level</span> <span class="o">==</span> <span class="n">alert_level</span><span class="p">]</span>
+            
+        <span class="k">if</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="n">alerts</span> <span class="o">=</span> <span class="n">alerts</span><span class="p">[</span><span class="o">-</span><span class="n">limit</span><span class="p">:]</span>
+            
+        <span class="k">return</span> <span class="n">alerts</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.get_resource_limits">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.get_resource_limits">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_resource_limits</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ResourceLimit</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取资源限制配置</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict[str, ResourceLimit]: 资源限制配置</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.get_monitoring_stats">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.get_monitoring_stats">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_monitoring_stats</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取监控统计信息</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict: 统计信息</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">stats</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+            <span class="s1">&#39;is_monitoring&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span><span class="p">,</span>
+            <span class="s1">&#39;resource_limits_count&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="p">),</span>
+            <span class="s1">&#39;enabled_limits_count&#39;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">limit</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">limit</span><span class="o">.</span><span class="n">enabled</span><span class="p">),</span>
+            <span class="s1">&#39;resource_history_count&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_resource_history</span><span class="p">),</span>
+            <span class="s1">&#39;alert_history_count&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_alert_history</span><span class="p">),</span>
+            <span class="s1">&#39;alert_callbacks_count&#39;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">callbacks</span><span class="p">)</span> <span class="k">for</span> <span class="n">callbacks</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_alert_callbacks</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="p">})</span>
+        
+        <span class="k">if</span> <span class="n">stats</span><span class="p">[</span><span class="s1">&#39;start_time&#39;</span><span class="p">]:</span>
+            <span class="n">stats</span><span class="p">[</span><span class="s1">&#39;uptime&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">stats</span><span class="p">[</span><span class="s1">&#39;start_time&#39;</span><span class="p">]</span>
+            
+        <span class="k">return</span> <span class="n">stats</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.get_current_resource_usage">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.get_current_resource_usage">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_current_resource_usage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        获取当前资源使用情况</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict: 当前资源使用情况</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">resource_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_system_resource_info</span><span class="p">()</span>
+            
+            <span class="k">return</span> <span class="p">{</span>
+                <span class="s1">&#39;timestamp&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+                <span class="s1">&#39;cpu&#39;</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s1">&#39;percent&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">cpu_percent</span><span class="p">,</span>
+                    <span class="s1">&#39;count&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">,</span>
+                    <span class="s1">&#39;frequency&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">cpu_freq</span>
+                <span class="p">},</span>
+                <span class="s1">&#39;memory&#39;</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s1">&#39;total&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">memory_total</span><span class="p">,</span>
+                    <span class="s1">&#39;available&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">memory_available</span><span class="p">,</span>
+                    <span class="s1">&#39;percent&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">memory_percent</span><span class="p">,</span>
+                    <span class="s1">&#39;used&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">memory_used</span><span class="p">,</span>
+                    <span class="s1">&#39;free&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">memory_free</span>
+                <span class="p">},</span>
+                <span class="s1">&#39;swap&#39;</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s1">&#39;total&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">swap_total</span><span class="p">,</span>
+                    <span class="s1">&#39;used&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">swap_used</span><span class="p">,</span>
+                    <span class="s1">&#39;percent&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">swap_percent</span>
+                <span class="p">},</span>
+                <span class="s1">&#39;disk&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">disk_usage</span><span class="p">,</span>
+                <span class="s1">&#39;network&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">network_io</span><span class="p">,</span>
+                <span class="s1">&#39;system&#39;</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s1">&#39;boot_time&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">boot_time</span><span class="p">,</span>
+                    <span class="s1">&#39;users&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">users</span><span class="p">,</span>
+                    <span class="s1">&#39;process_count&#39;</span><span class="p">:</span> <span class="n">resource_info</span><span class="o">.</span><span class="n">process_count</span>
+                <span class="p">}</span>
+            <span class="p">}</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;获取当前资源使用情况失败: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="p">{}</span></div>
+
+            
+<div class="viewcode-block" id="ResourceManager.export_data">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.export_data">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">export_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
+                   <span class="n">include_history</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+                   <span class="n">include_alerts</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+                   <span class="n">start_time</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                   <span class="n">end_time</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        导出监控数据</span>
+<span class="sd">        </span>
+<span class="sd">        Args:</span>
+<span class="sd">            include_history: 是否包含历史数据</span>
+<span class="sd">            include_alerts: 是否包含告警数据</span>
+<span class="sd">            start_time: 开始时间</span>
+<span class="sd">            end_time: 结束时间</span>
+<span class="sd">            </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict: 导出的数据</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;export_time&#39;</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+            <span class="s1">&#39;monitoring_stats&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_monitoring_stats</span><span class="p">(),</span>
+            <span class="s1">&#39;resource_limits&#39;</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s1">&#39;resource_type&#39;</span><span class="p">:</span> <span class="n">limit</span><span class="o">.</span><span class="n">resource_type</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                <span class="s1">&#39;limit_type&#39;</span><span class="p">:</span> <span class="n">limit</span><span class="o">.</span><span class="n">limit_type</span><span class="p">,</span>
+                <span class="s1">&#39;value&#39;</span><span class="p">:</span> <span class="n">limit</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                <span class="s1">&#39;unit&#39;</span><span class="p">:</span> <span class="n">limit</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span>
+                <span class="s1">&#39;enabled&#39;</span><span class="p">:</span> <span class="n">limit</span><span class="o">.</span><span class="n">enabled</span><span class="p">,</span>
+                <span class="s1">&#39;description&#39;</span><span class="p">:</span> <span class="n">limit</span><span class="o">.</span><span class="n">description</span>
+            <span class="p">}</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">limit</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resource_limits</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">include_history</span><span class="p">:</span>
+            <span class="n">history</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_resource_history</span><span class="p">()</span>
+            
+            <span class="c1"># 时间过滤</span>
+            <span class="k">if</span> <span class="n">start_time</span> <span class="ow">or</span> <span class="n">end_time</span><span class="p">:</span>
+                <span class="n">filtered_history</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">history</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">start_time</span> <span class="ow">and</span> <span class="n">info</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&lt;</span> <span class="n">start_time</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="k">if</span> <span class="n">end_time</span> <span class="ow">and</span> <span class="n">info</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&gt;</span> <span class="n">end_time</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">filtered_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+                <span class="n">history</span> <span class="o">=</span> <span class="n">filtered_history</span>
+                
+            <span class="n">result</span><span class="p">[</span><span class="s1">&#39;resource_history&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[{</span>
+                <span class="s1">&#39;timestamp&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+                <span class="s1">&#39;cpu_percent&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">cpu_percent</span><span class="p">,</span>
+                <span class="s1">&#39;cpu_count&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">,</span>
+                <span class="s1">&#39;cpu_freq&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">cpu_freq</span><span class="p">,</span>
+                <span class="s1">&#39;memory_total&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">memory_total</span><span class="p">,</span>
+                <span class="s1">&#39;memory_available&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">memory_available</span><span class="p">,</span>
+                <span class="s1">&#39;memory_percent&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">memory_percent</span><span class="p">,</span>
+                <span class="s1">&#39;memory_used&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">memory_used</span><span class="p">,</span>
+                <span class="s1">&#39;memory_free&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">memory_free</span><span class="p">,</span>
+                <span class="s1">&#39;swap_total&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">swap_total</span><span class="p">,</span>
+                <span class="s1">&#39;swap_used&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">swap_used</span><span class="p">,</span>
+                <span class="s1">&#39;swap_percent&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">swap_percent</span><span class="p">,</span>
+                <span class="s1">&#39;disk_usage&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">disk_usage</span><span class="p">,</span>
+                <span class="s1">&#39;network_io&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">network_io</span><span class="p">,</span>
+                <span class="s1">&#39;boot_time&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">boot_time</span><span class="p">,</span>
+                <span class="s1">&#39;users&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">users</span><span class="p">,</span>
+                <span class="s1">&#39;process_count&#39;</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">process_count</span>
+            <span class="p">}</span> <span class="k">for</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">history</span><span class="p">]</span>
+            
+        <span class="k">if</span> <span class="n">include_alerts</span><span class="p">:</span>
+            <span class="n">alerts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_alert_history</span><span class="p">()</span>
+            
+            <span class="c1"># 时间过滤</span>
+            <span class="k">if</span> <span class="n">start_time</span> <span class="ow">or</span> <span class="n">end_time</span><span class="p">:</span>
+                <span class="n">filtered_alerts</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">alert</span> <span class="ow">in</span> <span class="n">alerts</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">start_time</span> <span class="ow">and</span> <span class="n">alert</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&lt;</span> <span class="n">start_time</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="k">if</span> <span class="n">end_time</span> <span class="ow">and</span> <span class="n">alert</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&gt;</span> <span class="n">end_time</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">filtered_alerts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">alert</span><span class="p">)</span>
+                <span class="n">alerts</span> <span class="o">=</span> <span class="n">filtered_alerts</span>
+                
+            <span class="n">result</span><span class="p">[</span><span class="s1">&#39;alert_history&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[{</span>
+                <span class="s1">&#39;resource_type&#39;</span><span class="p">:</span> <span class="n">alert</span><span class="o">.</span><span class="n">resource_type</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                <span class="s1">&#39;alert_level&#39;</span><span class="p">:</span> <span class="n">alert</span><span class="o">.</span><span class="n">alert_level</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                <span class="s1">&#39;message&#39;</span><span class="p">:</span> <span class="n">alert</span><span class="o">.</span><span class="n">message</span><span class="p">,</span>
+                <span class="s1">&#39;current_value&#39;</span><span class="p">:</span> <span class="n">alert</span><span class="o">.</span><span class="n">current_value</span><span class="p">,</span>
+                <span class="s1">&#39;threshold_value&#39;</span><span class="p">:</span> <span class="n">alert</span><span class="o">.</span><span class="n">threshold_value</span><span class="p">,</span>
+                <span class="s1">&#39;timestamp&#39;</span><span class="p">:</span> <span class="n">alert</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+                <span class="s1">&#39;process_info&#39;</span><span class="p">:</span> <span class="n">alert</span><span class="o">.</span><span class="n">process_info</span>
+            <span class="p">}</span> <span class="k">for</span> <span class="n">alert</span> <span class="ow">in</span> <span class="n">alerts</span><span class="p">]</span>
+            
+        <span class="k">return</span> <span class="n">result</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.clear_history">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.clear_history">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">clear_history</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        清空历史数据</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_resource_history</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_alert_history</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+            
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;清空资源监控历史数据&quot;</span><span class="p">)</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.is_monitoring">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.is_monitoring">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_monitoring</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        检查是否正在监控</span>
+<span class="sd">        </span>
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: 是否正在监控</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_monitoring</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.__enter__">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.__enter__">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;上下文管理器入口&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.__exit__">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.__exit__">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc_val</span><span class="p">,</span> <span class="n">exc_tb</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;上下文管理器出口&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stop_monitoring</span><span class="p">()</span></div>
+
+        
+<div class="viewcode-block" id="ResourceManager.__del__">
+<a class="viewcode-back" href="../../../api/monitoring.html#liberprocess.monitoring.resource_manager.ResourceManager.__del__">[文档]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;析构函数&quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stop_monitoring</span><span class="p">()</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="k">pass</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 2024, liber。</p>
+  </div>
+
+  利用 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用的 
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">主题</a>
+    由 <a href="https://readthedocs.org">Read the Docs</a> 开发.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
